@@ -6,13 +6,14 @@ declare(strict_types=1);
  * The current version is stored in settings.schema_version.
  */
 
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 function run_upgrades(PDO $pdo): void
 {
     $v = (int)($pdo->query("SELECT value FROM settings WHERE key = 'schema_version'")->fetchColumn() ?: 1);
     if ($v >= SCHEMA_VERSION) return;
     if ($v < 2) upgrade_v2($pdo);
+    if ($v < 3) upgrade_v3($pdo);
     $pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('schema_version', ?)")->execute([(string)SCHEMA_VERSION]);
 }
 
@@ -146,5 +147,27 @@ function upgrade_v2(PDO $pdo): void
         $slug = slugify($t);
         $exists->execute([$slug]);
         if ((int)$exists->fetchColumn() === 0) $insP->execute([$t, $slug, $sum, $desc, $arch, $chal, $tags, null, $live, 20 + $i, $now, $now]);
+    }
+}
+
+function upgrade_v3(PDO $pdo): void
+{
+    // Education entries (added only if that institution isn't already in the timeline)
+    $edu = [
+        ['BSc in Computer Science & Engineering', 'Uttara University', 'Dhaka', '2025-05-01', null,
+            'Currently studying · Expected graduation: May 2029',
+            "- Bachelor of Science in **Computer Science & Engineering (CSE)**\n- Studying alongside full-time work in performance marketing\n- Expected completion: **May 2029**", 1],
+        ['Diploma in Engineering, Electrical Technology', 'Jhenaidah Polytechnic Institute', 'Jhenaidah', '2020-05-01', '2024-12-01',
+            'CGPA 3.74 out of 4.00',
+            "- Diploma in Engineering, **Electrical Technology**\n- Result: **CGPA 3.74 / 4.00**", 2],
+        ['SSC, Science', 'Rangamularkandi Hazi Abdullah Academy', 'Boalmari, Faridpur', '2018-01-01', '2020-12-01',
+            'GPA 4.44 out of 5.00',
+            "- Secondary School Certificate, **Science** group\n- Result: **GPA 4.44 / 5.00**", 3],
+    ];
+    $find = $pdo->prepare("SELECT COUNT(*) FROM timeline WHERE organization LIKE ?");
+    $add = $pdo->prepare("INSERT INTO timeline (type, title, organization, location, start_date, end_date, summary, details, sort_order) VALUES ('education',?,?,?,?,?,?,?,?)");
+    foreach ($edu as $row) {
+        $find->execute([$row[1] . '%']);
+        if ((int)$find->fetchColumn() === 0) $add->execute($row);
     }
 }
