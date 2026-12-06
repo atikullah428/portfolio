@@ -533,3 +533,33 @@ h2 em, h1 em { font-style: normal; color: var(--brand); }
   .marquee-track [aria-hidden="true"] { display: none; }
   .hl path { stroke-dashoffset: 0; }
 }
+
+/* ---------- Trust: client logos instead of initials ---------- */
+.avatars span { width: 40px; height: 40px; margin-left: -10px; padding: 5px; background: #fff !important; border: 2px solid var(--bg); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); overflow: hidden; transition: transform .2s; }
+.avatars span:first-child { margin-left: 0; }
+.avatars span:hover { transform: translateY(-3px); z-index: 1; }
+.avatars img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ---------- Education ---------- */
+.nav-links a { padding-inline: 10px; }
+.edu { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; position: relative; }
+.edu::before { content: ""; position: absolute; left: 6%; right: 6%; top: 52px; height: 2px; background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); z-index: 0; }
+.edu > li { position: relative; z-index: 1; }
+.edu-card { height: 100%; padding: 26px; display: flex; flex-direction: column; }
+.edu-card.is-current { border-color: color-mix(in srgb, var(--brand) 45%, var(--line)); box-shadow: 0 20px 40px -24px rgba(240, 97, 50, .45); }
+.edu-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.edu-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--brand-soft); color: var(--brand); }
+.is-current .edu-ico { background: var(--brand); color: #fff; }
+.edu-ico svg { width: 26px; height: 26px; }
+.badge-live { padding: 4px 10px; border-radius: 999px; background: rgba(22, 163, 74, .12); color: #16a34a; font-size: .76rem; font-weight: 700; }
+.edu-years { margin: 0 0 6px; font-size: 1.5rem; font-weight: 700; color: var(--brand); letter-spacing: -.02em; }
+.edu-card h3 { font-size: 1.2rem; margin-bottom: 6px; }
+.edu-inst { margin: 0; font-weight: 600; }
+.edu-loc { margin: 0; color: var(--muted); font-size: .9rem; }
+.edu-grade { align-self: flex-start; margin: 16px 0 0; padding: 6px 12px; border-radius: 10px; background: var(--bg-alt); border: 1px solid var(--line); font: 600 .82rem var(--mono); }
+.edu-card .tl-toggle { margin-top: auto; padding-top: 16px; align-self: flex-start; }
+@media (max-width: 900px) {
+  .edu { grid-template-columns: minmax(0, 1fr); }
+  .edu::before { left: 51px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 12px); }
+}
+@media (max-width: 1060px) and (min-width: 901px) { .nav-links a { padding-inline: 7px; font-size: .9rem; } }

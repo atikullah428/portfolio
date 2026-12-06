@@ -11,7 +11,8 @@ $aiTools = tags_to_array(setting('ai_tools'));
 $terms = array_filter(array_map('trim', preg_split('/\r?\n/', setting('terms'))));
 $resumePdf = setting('resume_url');
 $photo = setting('photo_url');
-$hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'education');
+$experience = array_values(array_filter($timeline, fn($t) => $t['type'] === 'experience'));
+$education = array_values(array_filter($timeline, fn($t) => $t['type'] === 'education'));
 $n = 0;
 $num = function () use (&$n) { return str_pad((string)++$n, 2, '0', STR_PAD_LEFT); };
 $icons = [
@@ -44,8 +45,8 @@ $head = implode(' ', $words);
         <?php endif; ?>
       </div>
       <div class="trust reveal">
-        <div class="avatars" aria-hidden="true">
-          <?php foreach (array_slice($testimonials, 0, 4) as [$tn]): ?><span><?= e(mb_substr($tn, 0, 1)) ?></span><?php endforeach; ?>
+        <div class="avatars">
+          <?php foreach (array_slice($clients, 0, 5) as [$cn, $cu]): ?><span title="<?= e($cn) ?>"><img src="<?= e($cu) ?>" alt="<?= e($cn) ?>" width="38" height="38" loading="lazy"></span><?php endforeach; ?>
         </div>
         <p><span class="stars" aria-label="Rated 4.9 out of 5">★★★★★</span> <strong>4.9</strong> from 20+ brands in Bangladesh &amp; abroad</p>
       </div>
@@ -141,17 +142,10 @@ $head = implode(' ', $words);
   <div class="container">
     <div class="section-head reveal">
       <p class="kicker"><span><?= $num() ?></span> Journey</p>
-      <h2 id="exp-title">Experience<?= $hasEducation ? ' &amp; Education' : '' ?></h2>
-      <?php if ($hasEducation): ?>
-      <div class="segmented" role="tablist" aria-label="Filter timeline">
-        <button role="tab" aria-selected="true" data-tl="all">All</button>
-        <button role="tab" aria-selected="false" data-tl="experience">Experience</button>
-        <button role="tab" aria-selected="false" data-tl="education">Education</button>
-      </div>
-      <?php endif; ?>
+      <h2 id="exp-title">Professional experience</h2>
     </div>
     <ol class="timeline">
-      <?php foreach ($timeline as $i => $t): $open = $i === 0; ?>
+      <?php foreach ($experience as $i => $t): $open = $i === 0; ?>
         <li class="tl-item reveal" data-type="<?= e($t['type']) ?>">
           <span class="tl-dot" aria-hidden="true"></span>
           <article class="card tl-card spot">
@@ -181,6 +175,44 @@ $head = implode(' ', $words);
     </ol>
   </div>
 </section>
+
+<!-- EDUCATION -->
+<?php if ($education): ?>
+<section class="section section-alt" id="education" aria-labelledby="edu-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="kicker"><span><?= $num() ?></span> Education</p>
+      <h2 id="edu-title">Academic background</h2>
+      <p class="head-note">Engineering first, marketing on top. The technical side is why I can build the tracking myself.</p>
+    </div>
+    <ol class="edu">
+      <?php foreach ($education as $t): $current = !$t['end_date']; ?>
+        <li class="reveal">
+          <article class="card edu-card spot<?= $current ? ' is-current' : '' ?>">
+            <div class="edu-top">
+              <span class="edu-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span>
+              <?php if ($current): ?><span class="badge-live">● Ongoing</span><?php endif; ?>
+            </div>
+            <p class="edu-years mono"><?= e(date('Y', strtotime($t['start_date']))) ?> — <?= $current ? 'now' : e(date('Y', strtotime($t['end_date']))) ?></p>
+            <h3><?= e($t['title']) ?></h3>
+            <p class="edu-inst"><?= e($t['organization']) ?></p>
+            <?php if ($t['location']): ?><p class="edu-loc"><?= e($t['location']) ?></p><?php endif; ?>
+            <?php if ($t['summary']): ?><p class="edu-grade"><?= e($t['summary']) ?></p><?php endif; ?>
+            <?php if (trim($t['details']) !== ''): ?>
+              <button class="tl-toggle" type="button" aria-expanded="false" aria-controls="tl-<?= (int)$t['id'] ?>">
+                <span>Show details</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="tl-details" id="tl-<?= (int)$t['id'] ?>"><div class="prose">
+                <p class="mono muted" style="font-size:.82rem"><?= e(fmt_date($t['start_date'])) ?> – <?= $current ? 'Present' : e(fmt_date($t['end_date'])) ?></p>
+                <?= markdown($t['details']) ?></div></div>
+            <?php endif; ?>
+          </article>
+        </li>
+      <?php endforeach; ?>
+    </ol>
+  </div>
+</section>
+<?php endif; ?>
 
 <!-- PROJECTS -->
 <section class="section section-alt" id="projects" aria-labelledby="projects-title">

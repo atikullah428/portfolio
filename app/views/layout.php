@@ -2,7 +2,7 @@
 $siteName = setting('site_name', 'Portfolio');
 $desc = $description ?? setting('hero_intro');
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$nav = [['/#about', 'About'], ['/#services', 'Services'], ['/#experience', 'Experience'], ['/#projects', 'Work'], ['/blog', 'Blog'], ['/#contact', 'Contact']];
+$nav = [['/#about', 'About'], ['/#services', 'Services'], ['/#experience', 'Experience'], ['/#education', 'Education'], ['/#projects', 'Work'], ['/blog', 'Blog'], ['/#contact', 'Contact']];
 $logo = setting('logo_url');
 $favicon = setting('favicon_url');
 $brandMark = $logo ? '<img class="brand-logo" src="' . e($logo) . '" alt="" width="36" height="36">' : '<span class="brand-mark" aria-hidden="true">' . e(mb_substr($siteName, 0, 1)) . '</span>';
