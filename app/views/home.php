@@ -32,7 +32,6 @@ $head = implode(' ', $words);
   <div class="container hero-inner">
     <div class="hero-copy">
       <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span> Available for new projects</p>
-      <p class="hello reveal">Hi, I'm <strong><?= e(setting('hero_name')) ?></strong> <span class="wave" aria-hidden="true">👋</span></p>
       <h1 id="hero-title" class="reveal"><?= e($head) ?> <span class="hl"><?= e($tail) ?><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15 C 60 4, 140 4, 297 11"/></svg></span></h1>
       <p class="typed-line reveal" aria-live="off"><span class="mono muted">~/role $</span> <span class="typed" data-words='<?= e(json_encode($roles, JSON_UNESCAPED_UNICODE)) ?>'><?= e($roles[0] ?? '') ?></span><span class="caret" aria-hidden="true"></span></p>
       <p class="lead reveal"><?= e(setting('hero_intro')) ?></p>
@@ -46,9 +45,13 @@ $head = implode(' ', $words);
       </div>
       <div class="trust reveal">
         <div class="avatars">
-          <?php foreach (array_slice($clients, 0, 5) as [$cn, $cu]): ?><span title="<?= e($cn) ?>"><img src="<?= e($cu) ?>" alt="<?= e($cn) ?>" width="38" height="38" loading="lazy"></span><?php endforeach; ?>
+          <?php foreach (array_slice($clients, 0, 4) as [$cn, $cu]): ?><span title="<?= e($cn) ?>"><img src="<?= e($cu) ?>" alt="<?= e($cn) ?>" width="44" height="44" loading="lazy"></span><?php endforeach; ?>
+          <span class="more" aria-hidden="true">20+</span>
         </div>
-        <p><span class="stars" aria-label="Rated 4.9 out of 5">★★★★★</span> <strong>4.9</strong> from 20+ brands in Bangladesh &amp; abroad</p>
+        <div class="trust-text">
+          <p class="trust-rating"><strong>4.9</strong> <span class="stars" aria-label="Rated 4.9 out of 5">★★★★★</span></p>
+          <p>Trusted by 20+ brands · $1M+ ad spend</p>
+        </div>
       </div>
     </div>
 
