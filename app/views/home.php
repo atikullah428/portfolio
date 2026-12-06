@@ -1,101 +1,146 @@
 <?php
 $roles = tags_to_array(setting('hero_roles'));
-$stats = array_filter(array_map(fn($l) => array_map('trim', explode('|', $l, 2)), preg_split('/\r?\n/', setting('stats'))), fn($r) => count($r) === 2 && $r[0] !== '');
+$stats = setting_rows('stats', 2);
+$services = setting_rows('services', 3);
+$process = setting_rows('process', 3);
+$testimonials = setting_rows('testimonials', 3);
+$clients = setting_rows('clients', 2);
+$clientLogo = [];
+foreach ($clients as [$n, $u]) $clientLogo[strtolower($n)] = $u;
+$aiTools = tags_to_array(setting('ai_tools'));
+$terms = array_filter(array_map('trim', preg_split('/\r?\n/', setting('terms'))));
 $resumePdf = setting('resume_url');
+$photo = setting('photo_url');
 $hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'education');
+$n = 0;
+$num = function () use (&$n) { return str_pad((string)++$n, 2, '0', STR_PAD_LEFT); };
+$icons = [
+    'ads'    => '<path d="M3 11l18-8-8 18-2-8-8-2z"/>',
+    'server' => '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+    'chart'  => '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    'cart'   => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L21 8H6"/>',
+];
+// Split headline so the last two words get the hand-drawn underline.
+$words = preg_split('/\s+/', trim(setting('hero_title')));
+$tail = implode(' ', array_splice($words, -2));
+$head = implode(' ', $words);
 ?>
 <!-- HERO -->
 <section class="hero" aria-labelledby="hero-title">
-  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="grid-lines"></span></div>
   <div class="container hero-inner">
-    <div class="hero-copy reveal">
-      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Available for new projects · <?= e(setting('location')) ?></p>
-      <h1 id="hero-title">Hi, I'm <?= e(setting('hero_name')) ?>.<br>
-        <span class="typed-wrap">I'm a <span class="typed" data-words='<?= e(json_encode($roles, JSON_UNESCAPED_UNICODE)) ?>'><?= e($roles[0] ?? '') ?></span><span class="caret" aria-hidden="true"></span></span>
-      </h1>
-      <p class="hero-sub"><?= e(setting('hero_title')) ?></p>
-      <p class="lead"><?= e(setting('hero_intro')) ?></p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="#projects">See my work</a>
+    <div class="hero-copy">
+      <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span> Available for new projects</p>
+      <p class="hello reveal">Hi, I'm <strong><?= e(setting('hero_name')) ?></strong> <span class="wave" aria-hidden="true">👋</span></p>
+      <h1 id="hero-title" class="reveal"><?= e($head) ?> <span class="hl"><?= e($tail) ?><svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15 C 60 4, 140 4, 297 11"/></svg></span></h1>
+      <p class="typed-line reveal" aria-live="off"><span class="mono muted">~/role $</span> <span class="typed" data-words='<?= e(json_encode($roles, JSON_UNESCAPED_UNICODE)) ?>'><?= e($roles[0] ?? '') ?></span><span class="caret" aria-hidden="true"></span></p>
+      <p class="lead reveal"><?= e(setting('hero_intro')) ?></p>
+      <div class="hero-cta reveal">
+        <a class="btn btn-primary magnetic" href="#contact">Get a free ad audit <span aria-hidden="true">→</span></a>
         <?php if ($resumePdf): ?>
-          <a class="btn btn-ghost" href="<?= e($resumePdf) ?>" download>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg> Download resume</a>
-          <a class="btn btn-link" href="/resume" target="_blank" rel="noopener">Printable version</a>
+          <a class="btn btn-ghost" href="<?= e($resumePdf) ?>" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg> Download resume</a>
         <?php else: ?>
-          <a class="btn btn-ghost" href="/resume" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg> Resume (print / PDF)</a>
+          <a class="btn btn-ghost" href="/resume" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg> Resume · PDF</a>
         <?php endif; ?>
       </div>
-    </div>
-    <div class="hero-card reveal" aria-hidden="true">
-      <div class="terminal">
-        <div class="terminal-bar"><span></span><span></span><span></span><em>tracking.log</em></div>
-        <pre><code><span class="t-mute">$</span> check purchase --source=browser,server
-<span class="t-ok">✓</span> Browser  Purchase   event_id=ord_1048
-<span class="t-ok">✓</span> Server   Purchase   event_id=ord_1048
-<span class="t-acc">→</span> Deduplicated · EMQ <b>8+</b>/10
-<span class="t-mute">$</span> report --today
-<span class="t-ok">✓</span> Daily report sent to Google Sheets</code></pre>
+      <div class="trust reveal">
+        <div class="avatars" aria-hidden="true">
+          <?php foreach (array_slice($testimonials, 0, 4) as [$tn]): ?><span><?= e(mb_substr($tn, 0, 1)) ?></span><?php endforeach; ?>
+        </div>
+        <p><span class="stars" aria-label="Rated 4.9 out of 5">★★★★★</span> <strong>4.9</strong> from 20+ brands in Bangladesh &amp; abroad</p>
       </div>
     </div>
+
+    <div class="hero-visual reveal" aria-hidden="true">
+      <div class="photo-frame">
+        <span class="ring"></span>
+        <?php if ($photo): ?><img src="<?= e($photo) ?>" alt="" width="520" height="620" fetchpriority="high"><?php else: ?><span class="photo-fallback"><?= e(mb_substr(setting('hero_name'), 0, 1)) ?></span><?php endif; ?>
+      </div>
+      <div class="float-card fc-1"><span class="fc-ico">✓</span><div><b>Purchase deduplicated</b><small class="mono">browser + server · EMQ 8+</small></div></div>
+      <div class="float-card fc-2"><small>ROAS delivered</small><b class="mono">3–10x</b></div>
+      <div class="float-card fc-3 platforms"><span>Meta</span><span>TikTok</span><span>Google</span></div>
+    </div>
   </div>
+
   <?php if ($stats): ?>
   <div class="container">
-    <ul class="stats reveal">
-      <?php foreach ($stats as [$num, $label]): ?>
-        <li><strong><?= e($num) ?></strong><span><?= e($label) ?></span></li>
+    <ul class="stats">
+      <?php foreach ($stats as [$val, $label]):
+        preg_match('/^(\D*)([\d.]+)(.*)$/u', $val, $m); ?>
+        <li class="reveal"><strong<?= $m && !str_contains($val, '–') ? ' data-count="' . e($m[2]) . '" data-prefix="' . e($m[1]) . '" data-suffix="' . e($m[3]) . '"' : '' ?>><?= e($val) ?></strong><span><?= e($label) ?></span></li>
       <?php endforeach; ?>
     </ul>
   </div>
   <?php endif; ?>
 </section>
 
+<!-- CLIENT MARQUEE -->
+<?php if ($clients): ?>
+<section class="logos" aria-label="Brands I've worked with">
+  <p class="logos-title">Trusted by growing brands</p>
+  <div class="marquee">
+    <div class="marquee-track">
+      <?php for ($k = 0; $k < 2; $k++): foreach ($clients as [$cn, $cu]): ?>
+        <span class="logo-item"<?= $k ? ' aria-hidden="true"' : '' ?>><img src="<?= e($cu) ?>" alt="<?= $k ? '' : e($cn) ?>" loading="lazy"></span>
+      <?php endforeach; endfor; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
 <!-- ABOUT -->
 <section class="section" id="about" aria-labelledby="about-title">
   <div class="container about-grid">
     <div class="reveal">
-      <p class="kicker">About</p>
-      <h2 id="about-title">Ads, tracking and the store, handled by one person.</h2>
+      <p class="kicker"><span><?= $num() ?></span> About</p>
+      <h2 id="about-title">Ads, tracking and the store, <em>handled by one person.</em></h2>
+      <div class="sticker" aria-hidden="true">No hand-offs.<br>No lost data.</div>
     </div>
-    <div class="prose reveal"><?= markdown(setting('about')) ?>
-      <ul class="contact-chips">
-        <li><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></li>
-        <?php if ($wa = setting('whatsapp')): ?><li><a href="https://wa.me/<?= e(preg_replace('/\D/', '', $wa)) ?>" target="_blank" rel="noopener">WhatsApp</a></li><?php endif; ?>
-      </ul>
+    <div class="reveal">
+      <div class="prose about-text"><?= markdown(setting('about')) ?></div>
+      <?php if ($aiTools): ?>
+        <div class="ai-box">
+          <p class="mini-label">Human strategy, AI-accelerated</p>
+          <ul class="chips"><?php foreach ($aiTools as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
+        </div>
+      <?php endif; ?>
+      <?php if ($terms): ?>
+        <ul class="ticks"><?php foreach ($terms as $t): ?><li><?= e($t) ?></li><?php endforeach; ?></ul>
+      <?php endif; ?>
     </div>
   </div>
 </section>
 
-<!-- SKILLS -->
-<section class="section section-alt" id="skills" aria-labelledby="skills-title">
+<!-- SERVICES -->
+<?php if ($services): ?>
+<section class="section section-alt" id="services" aria-labelledby="services-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="kicker">Skills</p>
-      <h2 id="skills-title">What I work with</h2>
+      <p class="kicker"><span><?= $num() ?></span> Services</p>
+      <h2 id="services-title">What I do for your brand</h2>
+      <p class="head-note">Four things, done properly, so your ad money turns into sales you can measure.</p>
     </div>
-    <div class="skills-grid">
-      <?php foreach ($skills as $cat => $list): ?>
-        <div class="card skill-card reveal">
-          <h3><?= e($cat) ?></h3>
-          <ul>
-            <?php foreach ($list as $s): ?>
-              <li>
-                <div class="skill-row"><span><?= e($s['name']) ?></span><span class="mono"><?= (int)$s['proficiency'] ?>%</span></div>
-                <div class="bar" role="progressbar" aria-label="<?= e($s['name']) ?>" aria-valuenow="<?= (int)$s['proficiency'] ?>" aria-valuemin="0" aria-valuemax="100"><span style="--w: <?= (int)$s['proficiency'] ?>%"></span></div>
-              </li>
-            <?php endforeach; ?>
-          </ul>
-        </div>
+    <div class="bento">
+      <?php foreach ($services as $i => [$st, $sd, $si]): ?>
+        <article class="card service spot reveal">
+          <div class="service-top">
+            <span class="service-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $icons[$si] ?? $icons['ads'] ?></svg></span>
+            <span class="mono service-num"><?= str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+          </div>
+          <h3><?= e($st) ?></h3>
+          <p><?= e($sd) ?></p>
+        </article>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
+<?php endif; ?>
 
-<!-- TIMELINE -->
+<!-- EXPERIENCE TIMELINE -->
 <section class="section" id="experience" aria-labelledby="exp-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="kicker">Journey</p>
+      <p class="kicker"><span><?= $num() ?></span> Journey</p>
       <h2 id="exp-title">Experience<?= $hasEducation ? ' &amp; Education' : '' ?></h2>
       <?php if ($hasEducation): ?>
       <div class="segmented" role="tablist" aria-label="Filter timeline">
@@ -108,14 +153,21 @@ $hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'educatio
     <ol class="timeline">
       <?php foreach ($timeline as $i => $t): $open = $i === 0; ?>
         <li class="tl-item reveal" data-type="<?= e($t['type']) ?>">
-          <span class="tl-dot" aria-hidden="true"><?= $t['type'] === 'education' ? '🎓' : '💼' ?></span>
-          <article class="card tl-card">
-            <header>
-              <p class="tl-date mono"><?= e(fmt_date($t['start_date'])) ?> – <?= $t['end_date'] ? e(fmt_date($t['end_date'])) : 'Present' ?></p>
-              <h3><?= e($t['title']) ?></h3>
-              <p class="tl-org"><?= e($t['organization']) ?><?= $t['location'] ? ' · ' . e($t['location']) : '' ?></p>
+          <span class="tl-dot" aria-hidden="true"></span>
+          <article class="card tl-card spot">
+            <header class="tl-head">
+              <?php if (!empty($t['logo_url'])): ?>
+                <span class="tl-logo"><img src="<?= e($t['logo_url']) ?>" alt="" loading="lazy"></span>
+              <?php else: ?>
+                <span class="tl-logo tl-logo-txt" aria-hidden="true"><?= $t['type'] === 'education' ? '🎓' : e(mb_substr($t['organization'], 0, 1)) ?></span>
+              <?php endif; ?>
+              <div>
+                <p class="tl-date mono"><?= e(fmt_date($t['start_date'])) ?> — <?= $t['end_date'] ? e(fmt_date($t['end_date'])) : '<span class="now">Present</span>' ?></p>
+                <h3><?= e($t['title']) ?></h3>
+                <p class="tl-org"><?= e($t['organization']) ?><?= $t['location'] ? ' · ' . e($t['location']) : '' ?></p>
+              </div>
             </header>
-            <p><?= e($t['summary']) ?></p>
+            <p class="tl-sum"><?= e($t['summary']) ?></p>
             <?php if (trim($t['details']) !== ''): ?>
               <button class="tl-toggle" type="button" aria-expanded="<?= $open ? 'true' : 'false' ?>" aria-controls="tl-<?= (int)$t['id'] ?>">
                 <span><?= $open ? 'Hide details' : 'Show details' ?></span>
@@ -134,14 +186,14 @@ $hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'educatio
 <section class="section section-alt" id="projects" aria-labelledby="projects-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="kicker">Work</p>
-      <h2 id="projects-title">Projects &amp; case studies</h2>
+      <p class="kicker"><span><?= $num() ?></span> Selected work</p>
+      <h2 id="projects-title">Real brands. Measurable results.</h2>
     </div>
     <div class="filters reveal">
       <label class="search">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <span class="sr-only">Search projects</span>
-        <input type="search" id="project-search" placeholder="Search projects…" autocomplete="off">
+        <input type="search" id="project-search" placeholder="Search projects, e.g. CAPI, WooCommerce…" autocomplete="off">
       </label>
       <div class="tag-filter" id="tag-filter" role="group" aria-label="Filter by tags"></div>
       <p class="filter-meta" id="filter-meta" aria-live="polite"></p>
@@ -152,14 +204,88 @@ $hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'educatio
   </div>
 </section>
 
-<!-- GITHUB -->
-<?php if (setting('github_username')): ?>
-<section class="section" id="github" aria-labelledby="gh-title">
+<!-- PROCESS -->
+<?php if ($process): ?>
+<section class="section process-section" id="process" aria-labelledby="process-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="kicker">Open source</p>
-      <h2 id="gh-title">On GitHub</h2>
-      <a class="btn btn-link" href="https://github.com/<?= e(setting('github_username')) ?>" target="_blank" rel="noopener">@<?= e(setting('github_username')) ?> →</a>
+      <p class="kicker"><span><?= $num() ?></span> How it works</p>
+      <h2 id="process-title">From wasted ad spend to profitable scale.</h2>
+    </div>
+    <ol class="process">
+      <?php foreach ($process as $i => [$pt, $pd, $pdel]): ?>
+        <li class="reveal" style="--i: <?= $i ?>">
+          <span class="step mono"><?= str_pad((string)($i + 1), 2, '0', STR_PAD_LEFT) ?></span>
+          <h3><?= e($pt) ?></h3>
+          <p><?= e($pd) ?></p>
+          <?php if ($pdel): ?><span class="deliverable">→ <?= e($pdel) ?></span><?php endif; ?>
+        </li>
+      <?php endforeach; ?>
+    </ol>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- TESTIMONIALS -->
+<?php if ($testimonials): ?>
+<section class="section section-dark" id="testimonials" aria-labelledby="t-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="kicker"><span><?= $num() ?></span> Client stories</p>
+      <h2 id="t-title">What clients say</h2>
+    </div>
+    <div class="quotes">
+      <?php foreach ($testimonials as $i => [$tn, $tr, $tq]):
+        $company = trim((string)preg_replace('/^.*?,\s*/', '', $tr));
+        $tl = $clientLogo[strtolower($company)] ?? null; ?>
+        <figure class="quote reveal<?= $i === 0 ? ' quote-lg' : '' ?>">
+          <span class="qmark" aria-hidden="true">“</span>
+          <blockquote><p><?= e($tq) ?></p></blockquote>
+          <figcaption>
+            <span class="q-avatar" aria-hidden="true"><?= e(mb_substr($tn, 0, 1)) ?></span>
+            <span><b><?= e($tn) ?></b><small><?= e($tr) ?></small></span>
+            <?php if ($tl): ?><span class="q-logo"><img src="<?= e($tl) ?>" alt="" loading="lazy"></span><?php endif; ?>
+          </figcaption>
+        </figure>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
+<!-- SKILLS -->
+<section class="section" id="skills" aria-labelledby="skills-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="kicker"><span><?= $num() ?></span> Skills</p>
+      <h2 id="skills-title">The toolkit</h2>
+    </div>
+    <div class="skills-grid">
+      <?php foreach ($skills as $cat => $list): ?>
+        <div class="card skill-card spot reveal">
+          <h3><?= e($cat) ?> <small class="mono"><?= count($list) ?></small></h3>
+          <ul>
+            <?php foreach ($list as $s): ?>
+              <li>
+                <div class="skill-row"><span><?= e($s['name']) ?></span><span class="mono"><?= (int)$s['proficiency'] ?>%</span></div>
+                <div class="bar" role="progressbar" aria-label="<?= e($s['name']) ?>" aria-valuenow="<?= (int)$s['proficiency'] ?>" aria-valuemin="0" aria-valuemax="100"><span style="--w: <?= (int)$s['proficiency'] ?>%"></span></div>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<!-- GITHUB -->
+<?php if (setting('github_username')): ?>
+<section class="section section-alt" id="github" aria-labelledby="gh-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="kicker"><span><?= $num() ?></span> Open source</p>
+      <h2 id="gh-title">Building in public on GitHub</h2>
+      <a class="btn btn-link" href="https://github.com/<?= e(setting('github_username')) ?>" target="_blank" rel="noopener">@<?= e(setting('github_username')) ?> ↗</a>
     </div>
     <div class="card gh-graph reveal">
       <div class="gh-graph-head"><strong id="gh-total">…</strong> <span>contributions in the last year</span></div>
@@ -173,11 +299,11 @@ $hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'educatio
 
 <!-- BLOG -->
 <?php if ($posts): ?>
-<section class="section section-alt" id="blog" aria-labelledby="blog-title">
+<section class="section" id="blog" aria-labelledby="blog-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="kicker">Writing</p>
-      <h2 id="blog-title">Latest articles</h2>
+      <p class="kicker"><span><?= $num() ?></span> Writing</p>
+      <h2 id="blog-title">Notes from the ad account</h2>
       <a class="btn btn-link" href="/blog">All articles →</a>
     </div>
     <div class="post-grid">
@@ -188,16 +314,16 @@ $hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'educatio
 <?php endif; ?>
 
 <!-- CONTACT -->
-<section class="section" id="contact" aria-labelledby="contact-title">
+<section class="section section-alt" id="contact" aria-labelledby="contact-title">
   <div class="container contact-grid">
     <div class="reveal">
-      <p class="kicker">Contact</p>
-      <h2 id="contact-title">Let's grow your sales.</h2>
-      <p class="lead">Tell me about your store, your ad budget and what's not working. I reply within 24 hours.</p>
+      <p class="kicker"><span><?= $num() ?></span> Contact</p>
+      <h2 id="contact-title">Let's turn your ad spend into <em>measurable growth.</em></h2>
+      <p class="lead">Tell me about your store, your monthly ad budget and what's not working. The first ad account audit is free.</p>
       <ul class="contact-list">
         <li><span>Email</span><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></li>
         <?php if ($wa = setting('whatsapp')): ?><li><span>WhatsApp</span><a href="https://wa.me/<?= e(preg_replace('/\D/', '', $wa)) ?>" target="_blank" rel="noopener"><?= e($wa) ?></a></li><?php endif; ?>
-        <li><span>Location</span><?= e(setting('location')) ?></li>
+        <li><span>Based in</span><?= e(setting('location')) ?> · works worldwide</li>
       </ul>
     </div>
     <form class="card contact-form reveal" id="contact-form" novalidate>
@@ -205,10 +331,10 @@ $hasEducation = (bool)array_filter($timeline, fn($t) => $t['type'] === 'educatio
         <label>Name<input name="name" required maxlength="100" autocomplete="name"></label>
         <label>Email<input name="email" type="email" required autocomplete="email"></label>
       </div>
-      <label>Subject <small>(optional)</small><input name="subject" maxlength="150"></label>
+      <label>Subject <small>(optional)</small><input name="subject" maxlength="150" placeholder="e.g. Meta CAPI setup for my WooCommerce store"></label>
       <label>Message<textarea name="message" rows="5" required minlength="10" maxlength="5000"></textarea></label>
       <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-      <button class="btn btn-primary" type="submit">Send message</button>
+      <button class="btn btn-primary magnetic" type="submit">Send message <span aria-hidden="true">→</span></button>
       <p class="form-status" role="status" aria-live="polite"></p>
     </form>
   </div>

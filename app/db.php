@@ -15,6 +15,7 @@ function db(): PDO
     $pdo->exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;');
     migrate($pdo);
     if ($fresh) seed($pdo);
+    run_upgrades($pdo);
     return $pdo;
 }
 

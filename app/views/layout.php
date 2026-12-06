@@ -2,7 +2,10 @@
 $siteName = setting('site_name', 'Portfolio');
 $desc = $description ?? setting('hero_intro');
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-$nav = [['/#about', 'About'], ['/#skills', 'Skills'], ['/#experience', 'Experience'], ['/#projects', 'Projects'], ['/blog', 'Blog'], ['/#contact', 'Contact']];
+$nav = [['/#about', 'About'], ['/#services', 'Services'], ['/#experience', 'Experience'], ['/#projects', 'Work'], ['/blog', 'Blog'], ['/#contact', 'Contact']];
+$logo = setting('logo_url');
+$favicon = setting('favicon_url');
+$brandMark = $logo ? '<img class="brand-logo" src="' . e($logo) . '" alt="" width="36" height="36">' : '<span class="brand-mark" aria-hidden="true">' . e(mb_substr($siteName, 0, 1)) . '</span>';
 $resume = setting('resume_url') ?: '/resume';
 ?><!doctype html>
 <html lang="en" class="no-js" data-theme="light">
@@ -15,7 +18,8 @@ $resume = setting('resume_url') ?: '/resume';
 <meta property="og:description" content="<?= e(mb_substr((string)$desc, 0, 160)) ?>">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#F06132">
-<link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+<?php if ($favicon): ?><link rel="icon" href="<?= e($favicon) ?>"><link rel="apple-touch-icon" href="<?= e($favicon) ?>"><?php else: ?><link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml"><?php endif; ?>
+<?php if (setting('photo_url')): ?><meta property="og:image" content="<?= e(setting('photo_url')) ?>"><?php endif; ?>
 <script>
 /* Theme: saved choice wins, otherwise follow the OS. Runs before paint to avoid a flash. */
 (function(){document.documentElement.classList.remove('no-js');try{var t=localStorage.getItem('theme');if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
@@ -31,11 +35,12 @@ $resume = setting('resume_url') ?: '/resume';
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
 
 <header class="site-header" id="top">
   <nav class="nav container" aria-label="Main">
     <a class="brand" href="/" aria-label="<?= e($siteName) ?> home">
-      <span class="brand-mark" aria-hidden="true">A</span><span class="brand-text"><?= e($siteName) ?></span>
+      <?= $brandMark ?><span class="brand-text"><?= e($siteName) ?></span>
     </a>
     <ul class="nav-links">
       <?php foreach ($nav as [$href, $label]): ?>
@@ -58,7 +63,7 @@ $resume = setting('resume_url') ?: '/resume';
 <div class="drawer-backdrop" hidden></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="drawer-head">
-    <span class="brand"><span class="brand-mark" aria-hidden="true">A</span><span class="brand-text"><?= e($siteName) ?></span></span>
+    <span class="brand"><?= $brandMark ?><span class="brand-text"><?= e($siteName) ?></span></span>
     <button class="icon-btn drawer-close" type="button" aria-label="Close menu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
@@ -76,14 +81,22 @@ $resume = setting('resume_url') ?: '/resume';
 </main>
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <p>© <?= date('Y') ?> <?= e(setting('hero_name', $siteName)) ?>. Built with PHP &amp; SQLite.</p>
-    <ul class="socials">
-      <?php if ($u = setting('github_username')): ?><li><a href="https://github.com/<?= e($u) ?>" rel="noopener" target="_blank">GitHub</a></li><?php endif; ?>
-      <?php if ($u = setting('linkedin')): ?><li><a href="<?= e($u) ?>" rel="noopener" target="_blank">LinkedIn</a></li><?php endif; ?>
-      <?php if ($u = setting('facebook')): ?><li><a href="<?= e($u) ?>" rel="noopener" target="_blank">Facebook</a></li><?php endif; ?>
-      <?php if ($u = setting('website')): ?><li><a href="<?= e($u) ?>" rel="noopener" target="_blank">Website</a></li><?php endif; ?>
-    </ul>
+  <div class="container">
+    <div class="footer-cta">
+      <p class="kicker">Ready when you are</p>
+      <h2>Scale your ads profitably, <em>at no cost to start.</em></h2>
+      <a class="btn btn-primary magnetic" href="/#contact">Claim a free ad audit →</a>
+    </div>
+    <div class="footer-inner">
+      <a class="brand" href="/"><?= $brandMark ?><span class="brand-text"><?= e($siteName) ?></span></a>
+      <ul class="socials">
+        <?php if ($u = setting('github_username')): ?><li><a href="https://github.com/<?= e($u) ?>" rel="noopener" target="_blank">GitHub</a></li><?php endif; ?>
+        <?php if ($u = setting('linkedin')): ?><li><a href="<?= e($u) ?>" rel="noopener" target="_blank">LinkedIn</a></li><?php endif; ?>
+        <?php if ($u = setting('facebook')): ?><li><a href="<?= e($u) ?>" rel="noopener" target="_blank">Facebook</a></li><?php endif; ?>
+        <?php if ($u = setting('website')): ?><li><a href="<?= e($u) ?>" rel="noopener" target="_blank">atikullah.net</a></li><?php endif; ?>
+      </ul>
+      <p class="copy">© <?= date('Y') ?> <?= e(setting('hero_name', $siteName)) ?> · Dhaka, Bangladesh · <a href="#top">Back to top ↑</a></p>
+    </div>
   </div>
 </footer>
 

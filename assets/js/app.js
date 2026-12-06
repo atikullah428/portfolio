@@ -99,6 +99,53 @@
   const observe = (els) => els.forEach((el) => io ? io.observe(el) : el.classList.add('in-view'));
   observe($$('.reveal'));
 
+  /* ---------- Scroll progress bar ---------- */
+  const prog = $('.scroll-progress');
+  if (prog) {
+    let ticking = false;
+    const upd = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      prog.style.setProperty('--p', h > 0 ? (scrollY / h).toFixed(4) : 0);
+      ticking = false;
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    upd();
+  }
+
+  /* ---------- Count-up stats ---------- */
+  const countUp = (el) => {
+    const end = parseFloat(el.dataset.count), pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+    if (isNaN(end) || reduceMotion) return;
+    const dec = (el.dataset.count.split('.')[1] || '').length, t0 = performance.now(), dur = 1400;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), v = end * (1 - Math.pow(1 - k, 3));
+      el.textContent = pre + v.toFixed(dec) + suf;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  if ('IntersectionObserver' in window) {
+    const so = new IntersectionObserver((en) => en.forEach((x) => { if (x.isIntersecting) { countUp(x.target); so.unobserve(x.target); } }), { threshold: .6 });
+    $$('[data-count]').forEach((el) => so.observe(el));
+  }
+
+  /* ---------- Cursor spotlight on cards + magnetic buttons (fine pointers only) ---------- */
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reduceMotion) {
+    document.addEventListener('pointermove', (e) => {
+      const c = e.target.closest?.('.spot'); if (!c) return;
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true });
+    $$('.magnetic').forEach((b) => {
+      b.addEventListener('pointermove', (e) => {
+        const r = b.getBoundingClientRect();
+        b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px, ${(e.clientY - r.top - r.height / 2) * .3}px)`;
+      });
+      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+    });
+  }
+
   /* ---------- Timeline: expand + filter ---------- */
   $$('.tl-toggle').forEach((btn) => btn.addEventListener('click', () => {
     const panel = document.getElementById(btn.getAttribute('aria-controls'));
@@ -120,7 +167,7 @@
     const state = { projects: [], tags: [], selected: new Set(), q: '' };
 
     const card = (p) => `
-      <button type="button" class="card project-card reveal" data-slug="${esc(p.slug)}" aria-haspopup="dialog">
+      <button type="button" class="card project-card spot reveal" data-slug="${esc(p.slug)}" aria-haspopup="dialog">
         ${p.featured ? '<span class="featured-badge">FEATURED</span>' : ''}
         <div class="project-thumb">${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : `<span class="initial">${esc(p.title.charAt(0))}</span>`}</div>
         <div class="project-body">

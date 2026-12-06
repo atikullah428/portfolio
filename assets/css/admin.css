@@ -174,3 +174,6 @@ input[type=file] { font-size: .88rem; max-width: 100%; }
 .auth-card { width: 100%; padding: 30px; display: grid; gap: 16px; }
 .auth-card h1 { font-size: 1.6rem; margin: 0; }
 .auth-card .muted { margin: 0; font-size: .9rem; }
+.logo-chip { display: grid; place-items: center; width: 88px; height: 56px; padding: 6px; border-radius: 10px; background: #fff; border: 1px solid var(--line); }
+.logo-chip img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.brand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 18px; }

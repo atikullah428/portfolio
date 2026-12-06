@@ -24,13 +24,13 @@ $flash = flash();
 <link rel="stylesheet" href="<?= asset('css/admin.css') ?>">
 <link rel="stylesheet" id="hljs-light" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github.min.css">
 <link rel="stylesheet" id="hljs-dark" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/styles/github-dark.min.css" disabled>
-<link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+<link rel="icon" href="<?= e(setting('favicon_url') ?: asset('img/favicon.svg')) ?>">
 </head>
 <body class="admin">
 <a class="skip-link" href="#admin-main">Skip to content</a>
 <div class="admin-shell">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="/admin"><span class="brand-mark">A</span><span class="brand-text">Admin</span></a>
+    <a class="brand" href="/admin"><?php if (setting('logo_url')): ?><img class="brand-logo" src="<?= e(setting('logo_url')) ?>" alt="" width="34" height="34"><?php else: ?><span class="brand-mark">A</span><?php endif; ?><span class="brand-text">Admin</span></a>
     <nav aria-label="Admin">
       <ul>
         <?php foreach ($items as [$href, $label, $icon]):

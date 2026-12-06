@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Resume | <?= e(setting('hero_name')) ?></title>
 <meta name="robots" content="noindex">
+<?php if ($f = setting('favicon_url')): ?><link rel="icon" href="<?= e($f) ?>"><?php endif; ?>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root { --ink:#16181d; --mute:#5b6270; --acc:#F06132; --line:#e5e7eb; }

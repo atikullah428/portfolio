@@ -35,5 +35,6 @@ session_start();
 require APP . '/lib/Parsedown.php';
 require APP . '/helpers.php';
 require APP . '/db.php';
+require APP . '/upgrades.php';
 require APP . '/auth.php';
 require APP . '/github.php';

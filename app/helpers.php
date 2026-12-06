@@ -181,3 +181,15 @@ function track_view(string $path): void
     $st = db()->prepare('INSERT INTO page_views (path, ip_hash, created_at) VALUES (?, ?, ?)');
     $st->execute([mb_substr($path, 0, 255), hash('sha256', client_ip() . date('Y-m-d')), date('Y-m-d H:i:s')]);
 }
+
+/** Parse a multi-line "a|b|c" setting into rows of $cols fields. */
+function setting_rows(string $key, int $cols): array
+{
+    $rows = [];
+    foreach (preg_split('/\r?\n/', setting($key)) as $line) {
+        if (trim($line) === '') continue;
+        $parts = array_map('trim', explode('|', $line, $cols));
+        $rows[] = array_pad($parts, $cols, '');
+    }
+    return $rows;
+}

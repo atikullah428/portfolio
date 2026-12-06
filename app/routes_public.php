@@ -30,7 +30,7 @@ function page_home(): void
     $skills = db()->query('SELECT * FROM skills ORDER BY sort_order, id')->fetchAll();
     $grouped = [];
     foreach ($skills as $s) $grouped[$s['category']][] = $s;
-    $timeline = db()->query("SELECT * FROM timeline ORDER BY COALESCE(end_date, '9999-12-31') DESC, start_date DESC")->fetchAll();
+    $timeline = db()->query("SELECT * FROM timeline ORDER BY type DESC, sort_order, start_date DESC")->fetchAll();
     $posts = db()->query('SELECT * FROM posts WHERE published = 1 ORDER BY published_at DESC LIMIT 3')->fetchAll();
     render('home', [
         'title' => setting('site_name', 'Portfolio') . ' | ' . setting('hero_title'),
@@ -79,7 +79,7 @@ function page_resume(): void
     $skills = db()->query('SELECT * FROM skills ORDER BY sort_order, id')->fetchAll();
     $grouped = [];
     foreach ($skills as $s) $grouped[$s['category']][] = $s['name'];
-    $timeline = db()->query("SELECT * FROM timeline ORDER BY COALESCE(end_date, '9999-12-31') DESC, start_date DESC")->fetchAll();
+    $timeline = db()->query("SELECT * FROM timeline ORDER BY type DESC, sort_order, start_date DESC")->fetchAll();
     $projects = db()->query('SELECT title, summary, slug FROM projects WHERE featured = 1 ORDER BY sort_order, id LIMIT 4')->fetchAll();
     view('resume', ['skills' => $grouped, 'timeline' => $timeline, 'projects' => $projects]);
 }

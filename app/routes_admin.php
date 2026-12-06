@@ -295,7 +295,7 @@ function admin_skill_delete(string $id): void
 function admin_timeline(): void
 {
     require_admin();
-    $rows = db()->query("SELECT * FROM timeline ORDER BY COALESCE(end_date, '9999-12-31') DESC, start_date DESC")->fetchAll();
+    $rows = db()->query("SELECT * FROM timeline ORDER BY type DESC, sort_order, start_date DESC")->fetchAll();
     $edit = null;
     if (!empty($_GET['edit'])) {
         $st = db()->prepare('SELECT * FROM timeline WHERE id = ?');
@@ -318,13 +318,22 @@ function admin_timeline_save(): void
     if ($title === '' || $org === '' || !strtotime($start . '-01')) { flash('Title, organization and start date are required.', 'err'); redirect('/admin/timeline'); }
     $start = date('Y-m-01', strtotime($start . '-01'));
     if ($end) $end = date('Y-m-01', strtotime($end . '-01'));
-    $vals = [$type, $title, $org, trim($_POST['location'] ?? ''), $start, $end, trim($_POST['summary'] ?? ''), $_POST['details'] ?? ''];
+    $logo = trim($_POST['logo_url_existing'] ?? '') ?: null;
+    try {
+        $upl = store_upload($_FILES['logo'] ?? [], ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/avif' => 'avif'], 2097152);
+        if ($upl) $logo = $upl;
+    } catch (RuntimeException $ex) {
+        flash($ex->getMessage(), 'err');
+        redirect('/admin/timeline' . ($id ? '?edit=' . $id : ''));
+    }
+    if (!empty($_POST['remove_logo'])) $logo = null;
+    $vals = [$type, $title, $org, trim($_POST['location'] ?? ''), $start, $end, trim($_POST['summary'] ?? ''), $_POST['details'] ?? '', (int)($_POST['sort_order'] ?? 0), $logo];
     if ($id) {
         $vals[] = $id;
-        db()->prepare('UPDATE timeline SET type=?, title=?, organization=?, location=?, start_date=?, end_date=?, summary=?, details=? WHERE id=?')->execute($vals);
+        db()->prepare('UPDATE timeline SET type=?, title=?, organization=?, location=?, start_date=?, end_date=?, summary=?, details=?, sort_order=?, logo_url=? WHERE id=?')->execute($vals);
         flash('Entry updated.');
     } else {
-        db()->prepare('INSERT INTO timeline (type, title, organization, location, start_date, end_date, summary, details) VALUES (?,?,?,?,?,?,?,?)')->execute($vals);
+        db()->prepare('INSERT INTO timeline (type, title, organization, location, start_date, end_date, summary, details, sort_order, logo_url) VALUES (?,?,?,?,?,?,?,?,?,?)')->execute($vals);
         flash('Entry added.');
     }
     redirect('/admin/timeline');
@@ -371,8 +380,9 @@ function admin_message_delete(string $id): void
 
 /* ---------- Settings ---------- */
 
-const EDITABLE_SETTINGS = ['site_name', 'hero_name', 'hero_title', 'hero_roles', 'hero_intro', 'about', 'location', 'email', 'whatsapp',
-    'linkedin', 'facebook', 'website', 'github_username', 'stats'];
+const EDITABLE_SETTINGS = ['site_name', 'tagline', 'hero_name', 'hero_title', 'hero_roles', 'hero_intro', 'about', 'location', 'email', 'whatsapp',
+    'linkedin', 'facebook', 'website', 'github_username', 'stats', 'services', 'process', 'testimonials', 'clients', 'ai_tools', 'terms'];
+const IMAGE_SETTINGS = ['logo_url' => 'logo', 'favicon_url' => 'favicon', 'photo_url' => 'photo'];
 
 function admin_settings(): void
 {
@@ -394,6 +404,15 @@ function admin_settings_save(): void
     if (!empty($_POST['clear_github_token'])) $st->execute(['github_token', '']);
     elseif (trim($_POST['github_token'] ?? '') !== '') $st->execute(['github_token', trim($_POST['github_token'])]);
 
+    foreach (IMAGE_SETTINGS as $key => $field) {
+        try {
+            $img = store_upload($_FILES[$field] ?? [], ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/x-icon' => 'ico', 'image/vnd.microsoft.icon' => 'ico'], 3145728);
+            if ($img) $st->execute([$key, $img]);
+        } catch (RuntimeException $ex) {
+            flash($ex->getMessage(), 'err');
+            redirect('/admin/settings');
+        }
+    }
     try {
         $pdf = store_upload($_FILES['resume'] ?? [], ['application/pdf' => 'pdf'], 8388608);
         if ($pdf) {

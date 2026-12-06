@@ -9,11 +9,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= asset('css/app.css') ?>">
 <link rel="stylesheet" href="<?= asset('css/admin.css') ?>">
-<link rel="icon" href="<?= asset('img/favicon.svg') ?>" type="image/svg+xml">
+<link rel="icon" href="<?= e(setting('favicon_url') ?: asset('img/favicon.svg')) ?>">
 </head>
 <body class="auth-body">
 <main class="auth-wrap">
-  <a class="brand" href="/"><span class="brand-mark">A</span><span class="brand-text"><?= e(setting('site_name')) ?></span></a>
+  <a class="brand" href="/"><?php if (setting('logo_url')): ?><img class="brand-logo" src="<?= e(setting('logo_url')) ?>" alt="" width="34" height="34"><?php else: ?><span class="brand-mark">A</span><?php endif; ?><span class="brand-text"><?= e(setting('site_name')) ?></span></a>
   <?= $content ?>
 </main>
 </body>
